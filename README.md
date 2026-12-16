@@ -13,6 +13,8 @@
 <img src="docs/preview-hero.jpg" width="260" alt="초대장 첫 화면: 금색 제목 포스터와 일시 카운트다운">
 <img src="docs/preview-money.jpg" width="260" alt="머니 랭킹과 토토사이트풍 배너 벽">
 
+**[데모 열어 보기](https://gamble-invite.vercel.app)** (폰으로 열면 제일 잘 보인다)
+
 </div>
 
 > [!NOTE]
