@@ -2,12 +2,15 @@
 import http from 'node:http'
 
 export function startFakeRedis() {
-  const db = {}
+  const db = Object.create(null)
   const run = ([cmd, k, ...a]) => {
     if (cmd === 'INCR') return (db[k] = (+db[k] || 0) + 1)
     if (cmd === 'EXPIRE') return 1
     if (cmd === 'SETNX') return k in db ? 0 : ((db[k] = a[0]), 1)
-    const L = (db[k] ??= cmd.startsWith('H') ? {} : [])
+    if (cmd === 'SET') return a.includes('NX') && k in db ? null : ((db[k] = a[0]), 'OK')   // PX(만료)는 무시
+    if (cmd === 'GET') return db[k] ?? null
+    if (cmd === 'DEL') return k in db ? (delete db[k], 1) : 0
+    const L = (db[k] ??= cmd.startsWith('H') ? Object.create(null) : [])
     const idx = i => (i < 0 ? L.length + i : i)
     const range = (s, e) => L.slice(Math.max(0, idx(+s)), idx(+e) + 1)
     switch (cmd) {
@@ -17,6 +20,8 @@ export function startFakeRedis() {
       case 'LTRIM': db[k] = range(a[0], a[1]); return 'OK'
       case 'LREM': { const n = L.filter(x => x === a[1]).length; db[k] = L.filter(x => x !== a[1]); return n }
       case 'HGETALL': return Object.entries(L).flat().map(String)
+      case 'HGET': return a[0] in L ? L[a[0]] : null
+      case 'HEXISTS': return a[0] in L ? 1 : 0
       case 'HSET': L[a[0]] = a[1]; return 1
       case 'HSETNX': return a[0] in L ? 0 : ((L[a[0]] = a[1]), 1)
       case 'HINCRBY': return (L[a[0]] = (+L[a[0]] || 0) + +a[1])
