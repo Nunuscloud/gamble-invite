@@ -1,0 +1,13 @@
+node_modules
+dist
+.vercel
+.env*
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# 실제 사람 사진·얼굴 캐릭터 원본은 올리지 않는다
+faces/
+originals/
